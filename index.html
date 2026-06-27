@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ירון מור - IsraelBody Coach Pro</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for stunning UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Rubik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom dynamic scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 99px;
+        }
+        /* Shake animation for timer buzzer */
+        @keyframes urgent-shake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-6px) rotate(-1deg); }
+            30% { transform: translateX(5px) rotate(1deg); }
+            45% { transform: translateX(-4px) rotate(-1deg); }
+            60% { transform: translateX(3px) rotate(1deg); }
+        }
+        .animate-urgent {
+            animation: urgent-shake 0.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="pb-28">
+
+    <!-- Global Rest Floating Timer -->
+    <div id="global-timer" class="fixed top-4 left-4 right-4 bg-slate-900/95 backdrop-blur-md border-2 border-amber-500 rounded-2xl p-4 shadow-2xl z-50 transform -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-950 w-12 h-12 rounded-full flex items-center justify-center font-black text-xl shadow-lg shadow-amber-500/20" id="timer-display">60s</div>
+                <div>
+                    <h4 class="font-bold text-sm text-amber-500" id="timer-title">מנוחה פעילה</h4>
+                    <p class="text-[11px] text-slate-400" id="timer-subtitle">התרגיל הבא מתקרב</p>
+                </div>
+            </div>
+            <div class="flex gap-2 pointer-events-auto">
+                <button onclick="stopTimer()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-xl transition">בטל ✖</button>
+                <button onclick="addSecondsToTimer(15)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition">+15 שנ'</button>
+            </div>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="timer-progress-bar" class="bg-amber-500 h-full w-full transition-all duration-1000"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN WRAPPER -->
+    <div class="max-w-md mx-auto px-4 pt-6">
+
+        <!-- Header Panel with Cloud Sync Indicator -->
+        <header class="bg-gradient-to-l from-blue-600 to-indigo-900 rounded-3xl p-5 shadow-xl relative overflow-hidden mb-6">
+            <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-4 translate-y-4">
+                <i class="fa-solid fa-heart-pulse text-9xl"></i>
+            </div>
+            <div class="relative z-10 flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] bg-indigo-500/40 text-indigo-100 px-3 py-1 rounded-full font-bold">IsraelBody Pro</span>
+                        <span id="sync-status" class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-cloud"></i> מקומי (מוגן)
+                        </span>
+                    </div>
+                    <h1 class="text-2xl font-black mt-1.5 tracking-tight text-white">ירון מור</h1>
+                    <p class="text-slate-200 text-xs">תוכנית ליווי וחיטוב מקצועית</p>
+                </div>
+                <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20">
+                    <span class="text-xl font-black text-amber-400">iB</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- APP NAV TABS CONTROLLER -->
+        <main>
+            <!-- 1. DASHBOARD TAB -->
+            <section id="tab-dashboard" class="app-tab space-y-6">
+                
+                <!-- Quick Daily Progress Card -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg">
+                    <h3 class="font-bold text-sm text-slate-400 mb-3"><i class="fa-solid fa-circle-check text-blue-500"></i> סטטוס ביצוע יומי</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Water -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-center">
+                            <span class="text-[11px] text-slate-500 block">שתיית מים</span>
+                            <span class="text-lg font-black text-blue-400 mt-1 block" id="dash-water">0 / 12 כוסות</span>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="changeWater(1)" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 rounded-lg transition text-xs">+1</button>
+                                <button onclick="changeWater(-1)" class="bg-slate-800 text-slate-400 font-bold px-2.5 py-1.5 rounded-lg transition text-xs">-</button>
+                            </div>
+                        </div>
+                        <!-- Food / Calories -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-center">
+                            <span class="text-[11px] text-slate-500 block">קלוריות היום</span>
+                            <span class="text-lg font-black text-emerald-400 mt-1 block" id="dash-calories">0 / 1,950 קק"ל</span>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div id="dash-calories-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Workout Check-in -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg">
+                    <h3 class="font-bold text-sm text-slate-400 mb-3"><i class="fa-solid fa-calendar-days text-indigo-500"></i> מעקב אימונים שבועי</h3>
+                    <div class="grid grid-cols-7 gap-1.5 text-center">
+                        <button onclick="toggleWeeklyWorkout(0)" id="day-0" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">א'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">A</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(1)" id="day-1" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ב'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">B</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(2)" id="day-2" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ג'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">חופש</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(3)" id="day-3" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ד'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">A</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(4)" id="day-4" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ה'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">B</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(5)" id="day-5" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ו'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">חופש</span>
+                        </button>
+                        <button onclick="toggleWeeklyWorkout(6)" id="day-6" class="bg-slate-950 p-2 rounded-lg border border-slate-800 transition">
+                            <span class="text-[10px] text-slate-500 block">ש'</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block font-bold">אירובי</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Weight History Log -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg">
+                    <h3 class="font-bold text-sm text-slate-400 mb-3"><i class="fa-solid fa-scale-balanced text-amber-500"></i> מעקב משקל גוף וגרף מגמה</h3>
+                    <div class="flex gap-2">
+                        <input type="number" step="0.1" id="new-weight" placeholder="למשל: 84.5" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white flex-1 focus:outline-none focus:border-blue-500 text-center font-bold text-sm">
+                        <button onclick="saveBodyWeight()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 rounded-xl transition text-sm">שמור</button>
+                    </div>
+                    <!-- Weight Chart canvas -->
+                    <div class="mt-4 bg-slate-950/40 p-2 rounded-xl border border-slate-800/60 h-28 relative">
+                        <canvas id="weight-chart" class="w-full h-full"></canvas>
+                    </div>
+                    <!-- Weight log scroll list -->
+                    <div class="mt-3 space-y-1.5 max-h-24 overflow-y-auto" id="weight-history-list"></div>
+                </div>
+
+                <!-- Backup Security Warning / Action Call -->
+                <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-4 flex gap-3 items-start" id="backup-warning">
+                    <span class="text-indigo-400 text-sm mt-0.5"><i class="fa-solid fa-shield-halved"></i></span>
+                    <div class="text-[11px] text-slate-300">
+                        <strong class="text-indigo-300 block mb-0.5">הגנה על הנתונים שלך:</strong>
+                        המידע נשמר כרגע ב-IndexedDB של המכשיר. כדי להבטיח שהמידע לא יאבד לעולם בעת איפוס הדפדפן, מומלץ לחבר את האפליקציה לענן האישי שלך דרך לשונית ה-<b>הגדרות</b>.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. WORKOUTS TAB -->
+            <section id="tab-workouts" class="app-tab hidden space-y-6">
+                <!-- Workout Toggle Tabs -->
+                <div class="bg-slate-900 p-1.5 rounded-2xl border border-slate-800 flex gap-1">
+                    <button id="btn-workout-a" onclick="selectActiveWorkout('A')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-blue-600 text-white shadow">אימון A (חזה וכתפיים)</button>
+                    <button id="btn-workout-b" onclick="selectActiveWorkout('B')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-400 hover:text-slate-200">אימון B (גב ורגליים)</button>
+                </div>
+
+                <!-- Dynamic Exercise Cards -->
+                <div id="exercise-list-container" class="space-y-4"></div>
+            </section>
+
+            <!-- 3. NUTRITION TAB -->
+            <section id="tab-nutrition" class="app-tab hidden space-y-6">
+                <!-- Days mode selector (Week / Friday-Saturday) -->
+                <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex gap-1 text-center">
+                    <button id="btn-nutrition-week" onclick="setNutritionDayMode('weekday')" class="flex-1 py-2 rounded-lg font-bold text-[11px] bg-emerald-600 text-white transition">ימי חול (א'-ה')</button>
+                    <button id="btn-nutrition-friday" onclick="setNutritionDayMode('friday')" class="flex-1 py-2 rounded-lg font-bold text-[11px] text-slate-400 hover:text-slate-200 transition">יום שישי</button>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300 flex items-center gap-2">
+                    <span class="text-emerald-400 text-sm"><i class="fa-solid fa-kitchen-set"></i></span>
+                    <p><b>תיבול חופשי:</b> לימון, כורכום, כמון, פפריקה, פלפל, כמון, קינמון. יש להפחית מלח במזון.</p>
+                </div>
+
+                <!-- Dynamic Meals Container -->
+                <div id="meals-container" class="space-y-4"></div>
+            </section>
+
+            <!-- 4. FOOD SEARCH & MEASURE TAB -->
+            <section id="tab-search" class="app-tab hidden space-y-6">
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
+                    <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-blue-500"></i> חיפוש מרכיב ומחשבון כמויות</h3>
+                    <p class="text-[11px] text-slate-400">הקלד מרכיב (למשל: חזה עוף, תפוח אדמה, טונה) כדי לראות כמויות מדויקות של לפני ואחרי בישול ואפשרויות שילוב בתפריט.</p>
+                    <div class="relative">
+                        <input type="text" id="food-search-input" oninput="runFoodSearch()" placeholder="חפש מרכיב או קטגוריה..." class="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 pr-10 pl-4 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <span class="absolute right-3 top-3 text-slate-500"><i class="fa-solid fa-search"></i></span>
+                    </div>
+                </div>
+
+                <div id="search-results-container" class="space-y-3"></div>
+            </section>
+
+            <!-- 5. SETTINGS & CLOUD SYNC TAB -->
+            <section id="tab-settings" class="app-tab hidden space-y-6">
+                <!-- Backup Codes & Files -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2"><i class="fa-solid fa-shield-halved text-amber-500"></i> גיבוי מקומי ושחזור מיידי</h3>
+                    <p class="text-[11px] text-slate-400">שחזר את כל הנתונים שלך (משקלי עבודה, היסטוריה, מים) באמצעות קובץ או קוד טקסט קצר. שמור אותו בצד למקרה שתאפס דפדפן!</p>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="exportDataToFile()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl transition text-[11px] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-arrow-down"></i> ייצא לקובץ
+                        </button>
+                        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl transition text-[11px] flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-up"></i> ייבא מקובץ
+                            <input type="file" onchange="importDataFromFile(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800">
+                        <span class="text-[10px] text-slate-400 block mb-1.5 font-bold">גיבוי בטקסט (אידיאלי לוואטסאפ או פתקאות):</span>
+                        <div class="flex gap-2">
+                            <button onclick="copyBackupCode()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-xl transition text-[11px] flex-1 flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-copy"></i> העתק קוד גיבוי
+                            </button>
+                            <button onclick="showImportDialog()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-4 rounded-xl transition text-[11px] flex-1">
+                                <i class="fa-solid fa-paste"></i> הדבק קוד לשחזור
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supabase Cloud Sync Setup Card -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2"><i class="fa-solid fa-cloud text-emerald-500"></i> סנכרון אוטומטי לענן (Supabase)</h3>
+                    <p class="text-[11px] text-slate-400">חבר את האפליקציה למאגר המידע הפרטי שלך ב-Supabase בחינם כדי שהמידע יישמר גם אם תנקה את הדפדפן לגמרי!</p>
+                    
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-[10px] text-slate-400 space-y-1">
+                        <strong class="text-slate-200 block">איך מתחילים? (רק פעם אחת)</strong>
+                        <ol class="list-decimal list-inside space-y-1 mt-1">
+                            <li>פתח חשבון בחינם ב- <a href="https://supabase.com" target="_blank" class="text-blue-400 underline">Supabase.com</a> וצור פרויקט חדש.</li>
+                            <li>בחר בלשונית ה-<b>SQL Editor</b> בפרויקט שלך.</li>
+                            <li>צור טבלה ע"י הדבקת הקוד הבא: <code class="bg-slate-900 text-slate-300 p-1 rounded font-mono">create table profile_data (id text primary key, payload jsonb);</code></li>
+                            <li>העתק את ה-<b>Project URL</b> ואת ה-<b>Anon API key</b> והדבק אותם כאן מתחת:</li>
+                        </ol>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <label class="text-[10px] text-slate-400 block mb-1">Supabase URL:</label>
+                            <input type="text" id="supabase-url" placeholder="https://your-project.supabase.co" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block mb-1">Anon Key:</label>
+                            <input type="password" id="supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button onclick="saveCloudSettings()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/10">
+                            <i class="fa-solid fa-plug"></i> חבר וסנכרן כעת
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dangerous Zone -->
+                <div class="bg-rose-950/20 border border-rose-900/40 rounded-2xl p-4 space-y-2 text-center">
+                    <h4 class="font-bold text-xs text-rose-400">אזור סכנה</h4>
+                    <p class="text-[10px] text-slate-400">מחיקת כל הנתונים תאפס את משקלי העבודה, האימונים השבועיים ומשקל הגוף.</p>
+                    <button onclick="resetAppDatabase()" class="bg-rose-900/40 hover:bg-rose-900/60 text-rose-200 border border-rose-800/40 font-bold py-2 px-5 rounded-xl transition text-[10px] mx-auto block mt-1">
+                        אפס את כל נתוני האפליקציה המקומיים
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Dynamic Import Text Dialog (Hidden by Default) -->
+        <div id="import-dialog" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 w-full max-w-sm space-y-3">
+                <h4 class="font-bold text-sm text-slate-200">שחזר מידע מקוד טקסט</h4>
+                <p class="text-[10px] text-slate-400">הדבק כאן את הקוד שקיבלת בלחיצה על "העתק קוד גיבוי":</p>
+                <textarea id="import-text-area" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-mono"></textarea>
+                <div class="flex gap-2 justify-end">
+                    <button onclick="closeImportDialog()" class="bg-slate-800 text-slate-400 font-bold px-4 py-2 rounded-xl text-xs">בטל</button>
+                    <button onclick="importDataFromText()" class="bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-xs">שחזר נתונים</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Bottom Navigation Menu (Optimized for thumb clicks on Mobile) -->
+        <nav class="fixed bottom-4 left-4 right-4 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl p-1.5 shadow-2xl z-40">
+            <div class="flex justify-between items-center">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex-1 flex flex-col items-center gap-1.5 py-1 text-blue-500 transition">
+                    <span class="text-base"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="text-[9px] font-bold">מעקב</span>
+                </button>
+                <button onclick="switchTab('workouts')" id="nav-workouts" class="flex-1 flex flex-col items-center gap-1.5 py-1 text-slate-500 hover:text-slate-300 transition">
+                    <span class="text-base"><i class="fa-solid fa-dumbbell"></i></span>
+                    <span class="text-[9px] font-bold">אימונים</span>
+                </button>
+                <button onclick="switchTab('nutrition')" id="nav-nutrition" class="flex-1 flex flex-col items-center gap-1.5 py-1 text-slate-500 hover:text-slate-300 transition">
+                    <span class="text-base"><i class="fa-solid fa-utensils"></i></span>
+                    <span class="text-[9px] font-bold">תזונה</span>
+                </button>
+                <button onclick="switchTab('search')" id="nav-search" class="flex-1 flex flex-col items-center gap-1.5 py-1 text-slate-500 hover:text-slate-300 transition">
+                    <span class="text-base"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <span class="text-[9px] font-bold">חיפוש</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="flex-1 flex flex-col items-center gap-1.5 py-1 text-slate-500 hover:text-slate-300 transition">
+                    <span class="text-base"><i class="fa-solid fa-gears"></i></span>
+                    <span class="text-[9px] font-bold">הגדרות</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- CORE LOGIC AND ENGINE -->
+    <script>
+        // --- 1. CORE DATA FOR APP ---
+        const EXERCISES_DB = {
+            'A': [
+                { id: 'a1', name: 'لחיצת חזה מכונה בשכיבה', sets: [12, 10, 8, 6], rest: 120, note: 'להעלות משקל בכל סט. מרפק פנימה (45 מעלות)', url: 'https://www.youtube.com/watch?v=2ONfXehJEIM' },
+                { id: 'a2', name: 'لחיצת חזה במכונה כלפי מעלה', sets: [12, 10, 8, 6], rest: 120, note: 'להעלות משקל בכל סט. מרפק 45 מעלות, למתוח חזה', url: 'https://www.youtube.com/watch?v=VesHqJR14E8' },
+                { id: 'a3', name: 'פרפר מכונה', sets: [12, 12, 12], rest: 60, note: 'מתיחה מבוקרת בחזה', url: 'https://www.youtube.com/watch?v=f59wGKbXZ0w' },
+                { id: 'a4', name: 'לחיצת כתפיים מכונה', sets: [12, 10, 8, 6], rest: 90, note: 'לשמור על מנח מרפקים ישר', url: '' },
+                { id: 'a5', name: 'הרחקת כתפיים מכונה', sets: [12, 12, 12], rest: 60, note: 'תנועה איטית ומבוקרת', url: 'https://www.youtube.com/watch?v=xMEs3zEzS8s' },
+                { id: 'a6', name: 'קיק בק משקולת יד (יד אחורית)', sets: [12, 12, 12], rest: 60, note: 'לשמור על זרוע מקבילה לרצפה', url: '' },
+                { id: 'a7', name: 'סופר סט: יד אחורית בכבלים', sets: [12, 12, 12], rest: 60, note: 'שילוב של 2 וריאציות ברצף', url: 'https://www.youtube.com/watch?v=9Ark9S11uXw' }
+            ],
+            'B': [
+                { id: 'b1', name: 'סקוואטים עם מוט', sets: [8, 8, 8], rest: 120, note: 'לשמור על גב ישר, עומק מלא', url: '' },
+                { id: 'b2', name: 'לאנג\' בולגרי עם אחיזה / היפ טראסט', sets: [8, 8, 8], rest: 90, note: 'לאנג\' בולגרי 8 חזרות לכל רגל, או היפ טראסט 12,12,12 במכונה', url: 'https://www.youtube.com/watch?v=-kMX187PIrw' },
+                { id: 'b3', name: 'פשיטת ברכיים במכונה', sets: [12, 12, 12], rest: 60, note: 'כיווץ שיא למעלה של שניה', url: '' },
+                { id: 'b4', name: 'כפיפת ברכיים במכונה (האמסטרינג)', sets: [12, 12], rest: 60, note: 'למנוע תזוזה של האגן', url: '' },
+                { id: 'b5', name: 'משיכת פולי עליון (אחיזה רחבה/משולש)', sets: [12, 12, 12], rest: 90, note: 'למשוך אל עצם הבריח', url: '' },
+                { id: 'b6', name: 'משיכה בפולי תחתון (משולש)', sets: [12, 12, 12], rest: 90, note: 'לכווץ שכמות חזק לאחור', url: '' },
+                { id: 'b7', name: 'טי בר צר (לסרוגין עם רחב)', sets: [12, 12], rest: 60, note: 'טי בר צר 2 סטים ואז רחב 2 סטים', url: '' },
+                { id: 'b8', name: 'יד קדמית (תרגיל לבחירה)', sets: [12, 12, 12], rest: 60, note: 'תרגיל 1 לבחירה מסרטוני המאמן', url: 'https://www.youtube.com/watch?v=HnHuhf4hEWY' }
+            ]
+        };
+
+        const MEAL_4_OPTIONS = {
+            'A': { title: "אופציה א': שקשוקה או ביצים וסלט", text: "🍳 **3 ביצים שלמות**\n• רוטב שקשוקה ללא שמן\n• תרד + חמישית קוביית בולגרית 5%\n• חצי אבוקדו\n• 2 פרוסות לחם לבן רגיל", calories: 580 },
+            'B': { title: "אופציה ב': טוסט פיתה וצהובה", text: "🥪 **טוסט פיתה**\n• פיתה רגילה/קלה\n• 3 פרוסות גבינה צהובה 9%\n• קופסת טונה במים\n• קטשופ 50% פחות סוכר", calories: 480 },
+            'C': { title: "אופציה ג': תפוח אדמה וסרדינים", text: "🥔 **תפוחי אדמה וסרדינים**\n• 280-300 גרם תפוח אדמה לפני בישול\n• קופסת סרדינים\n• מלפפון חמוץ + בצל ירוק", calories: 440 },
+            'D': { title: "אופציה ד': פשטידת תפוחי אדמה", text: "🥧 **פשטידה (לאכול חצי ממנה)**\n• 280-300 גרם תפו\"א לפני בישול\n• קישואים וחצילים\n• 3 ביצים שלמות\n• 2 פרוסות צהובה 9%\n• חצי קוביית גבינה 5% (חמד/בולגרית)", calories: 390 },
+            'E': { title: "אופציה ה': רול דפי אורז וטונה", text: "🌯 **רול דפי אורז (תולעת)**\n• 6 דפי אורז\n• קופסה וחצי של טונה במים\n• כפית מיונז לייט\n• 3 כפות תירס\n• חצי אבוקדו ורוטב סויה", calories: 520 },
+            'F': { title: "אופציה ו': סלמון מעושן וגבינה", text: "🐟 **טוסט סלמון מעושן**\n• חבילת סלמון מעושן\n• 2 פרוסות לחם או 2 חבילות טוסטעים\n• חצי חבילת גבינת שמנת 5%", calories: 360 },
+            'G': { title: "אופציה ז': סביצ'ה סלמון בריא", text: "🥗 **סביצ'ה מפנקת**\n• חצי חבילת סלמון\n• חצי אבוקדו\n• כפית שמן זית\n• חצי פרי מכל סוג\n• 2 פרוסות לחם או 2 חבילות טוסטעים\n• פרוסת גבינה צהובה 9% מהצד", calories: 490 }
+        };
+
+        const SEARCH_INDEX = [
+            { name: "חזה עוף", raw: "200-250 גרם", cooked: "180-200 גרם", meal: "ארוחה 2, ארוחה 3", category: "חלבון" },
+            { name: "פילה עוף", raw: "200-250 גרם", cooked: "180-200 גרם", meal: "ארוחה 2, ארוחה 3", category: "חלבון" },
+            { name: "בקר רזה (שייטל, סינטה)", raw: "200-250 גרם", cooked: "180-200 גרם", meal: "ארוחה 2, ארוחה 3", category: "חלבון" },
+            { name: "בשר טחון (פילה מדומה)", raw: "250 גרם", cooked: "180-200 גרם", meal: "ארוחה 3", category: "חלבון" },
+            { name: "סלמון טרי", raw: "פילה אחד (1)", cooked: "מבושל בתנור", meal: "ארוחה 3", category: "חלבון" },
+            { name: "סלמון מעושן", raw: "חבילה אחת (1)", cooked: "מוכן לאכילה", meal: "ארוחה 4 (אופציות ו', ז')", category: "חלבון" },
+            { name: "פילה אמנון", raw: "2 פילטים", cooked: "בתנור או במחבת", meal: "ארוחה 3", category: "חלבון" },
+            { name: "טונה במים", raw: "קופסה אחת (1)", cooked: "מסוננת", meal: "ארוחה 2, ארוחה 4 (אופציות ב', ה')", category: "חלבון" },
+            { name: "סרדינים במים", raw: "קופסה אחת", cooked: "מוכן לאכילה", meal: "ארוחה 2, ארוחה 4 (אופציה ג')", category: "חלבון" },
+            { name: "ביצים", raw: "3 יחידות שלמות", cooked: "חביתה / קשה / עין", meal: "ארוחה 4 (אופציות א', ד')", category: "חלבון" },
+            { name: "גבינה קשה 5% (בולגרית/פטה/חמד)", raw: "חמישית קובייה (או חצי בפשטידה)", cooked: "קר או מבושל", meal: "ארוחה 2, ארוחה 4", category: "חלבון" },
+            { name: "גבינה צהובה 9%", raw: "1 עד 3 פרוסות", cooked: "ממוססת או קרה", meal: "ארוחה 4 (אופציות ב', ד', ז')", category: "חלבון + שומן" },
+            { name: "תפוח אדמה", raw: "280-300 גרם", cooked: "בתנור או מבושל במים", meal: "ארוחה 3, ארוחה 4 (אופציות ג', ד')", category: "פחמימה" },
+            { name: "אטריות ביצים", raw: "80 גרם (2 עיגולים)", cooked: "מבושל במים", meal: "ארוחה 3", category: "פחמימה" },
+            { name: "אטריות שעועית", raw: "80 גרם (2 שקיות)", cooked: "מושרות במים רותחים", meal: "ארוחה 3", category: "פחמימה" },
+            { name: "אטריות אורז", raw: "80 גרם (ריבוע וחצי)", cooked: "מבושל במים", meal: "ארוחה 3", category: "פחמימה" },
+            { name: "כוסמת ירוקה יבשה", raw: "75 גרם", cooked: "כוס וחצי (220 גרם מבושל)", meal: "ארוחה 3", category: "פחמימה" },
+            { name: "לחם לבן", raw: "1-2 פרוסות", cooked: "מוכן לאכילה", meal: "ארוחה 1, ארוחה 4 (אופציות א', ו', ז')", category: "פחמימה" },
+            { name: "פיתה רגילה", raw: "פיתה אחת (1)", cooked: "חמה או טוסט", meal: "ארוחה 4 (אופציה ב')", category: "פחמימה" },
+            { name: "דפי אורז", raw: "6 דפים", cooked: "לאחר ריכוך במים", meal: "ארוחה 4 (אופציה ה')", category: "פחמימה" },
+            { name: "אבוקדו", raw: "חצי אבוקדו (1/2)", cooked: "טרי", meal: "ארוחה 4 (אופציות א', ה', ז')", category: "שומן בריא" }
+        ];
+
+        // --- 2. GLOBAL STATE STRUCTURE ---
+        let appState = {
+            activeWorkout: 'A',
+            waterIntake: 0,
+            weeklyWorkouts: [false, false, false, false, false, false, false], // Sun to Sat
+            completedMeals: [false, false, false, false, false],
+            meal4Option: 'A',
+            nutritionDayMode: 'weekday', // weekday / friday
+            bodyWeightHistory: [],
+            exerciseLogs: {}, // { [exerciseId]: { sets: [ {weight, reps, done}, ... ] } }
+            supabaseUrl: '',
+            supabaseKey: '',
+            lastUpdated: 0
+        };
+
+        // IndexedDB Configuration for extra safety
+        const DB_NAME = 'YaronFitnessDB';
+        const STORE_NAME = 'StateStore';
+        let db;
+
+        // --- STREAMING_CHUNK: Initializing Database Stores ---
+        async function initIndexedDB() {
+            return new Promise((resolve) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve();
+                };
+                request.onerror = () => {
+                    console.warn("IndexedDB not accessible, falling back entirely to LocalStorage.");
+                    resolve();
+                };
+            });
+        }
+
+        async function saveState() {
+            appState.lastUpdated = Date.now();
+            const dataToSave = JSON.parse(JSON.stringify(appState));
+            
+            // 1. Save locally in LocalStorage
+            localStorage.setItem('yaron_fitness_state', JSON.stringify(dataToSave));
+
+            // 2. Save locally in IndexedDB
+            if (db) {
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    store.put({ id: 'current_state', payload: dataToSave });
+                } catch (e) {
+                    console.error("IndexedDB write failed", e);
+                }
+            }
+
+            // 3. Sync to Supabase Cloud if credentials exist
+            if (appState.supabaseUrl && appState.supabaseKey) {
+                await syncToSupabase();
+            }
+        }
+
+        async function loadState() {
+            let loaded = null;
+
+            // Try IndexedDB first (resilient against storage clears)
+            if (db) {
+                loaded = await new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(STORE_NAME, 'readonly');
+                        const store = tx.objectStore(STORE_NAME);
+                        const req = store.get('current_state');
+                        req.onsuccess = () => resolve(req.result ? req.result.payload : null);
+                        req.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            // Fallback to LocalStorage
+            if (!loaded) {
+                const raw = localStorage.getItem('yaron_fitness_state');
+                if (raw) {
+                    try { loaded = JSON.parse(raw); } catch(e) {}
+                }
+            }
+
+            if (loaded) {
+                // Merge loaded state
+                appState = { ...appState, ...loaded };
+            } else {
+                initializeEmptyLogs();
+            }
+        }
+
+        function initializeEmptyLogs() {
+            appState.exerciseLogs = {};
+            ['A', 'B'].forEach(workoutKey => {
+                EXERCISES_DB[workoutKey].forEach(ex => {
+                    appState.exerciseLogs[ex.id] = {
+                        sets: ex.sets.map(targetReps => ({
+                            weight: '',
+                            reps: targetReps,
+                            done: false
+                        }))
+                    };
+                });
+            });
+        }
+
+        // --- STREAMING_CHUNK: Supabase Cloud Sync Operations ---
+        async function syncToSupabase() {
+            if (!appState.supabaseUrl || !appState.supabaseKey) return;
+            
+            document.getElementById('sync-status').className = "text-[10px] bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full font-bold flex items-center gap-1 animate-pulse";
+            document.getElementById('sync-status').innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> מסנכרן...`;
+
+            try {
+                // Simple REST POST to Supabase using Fetch API to avoid heavy CDN imports
+                const url = `${appState.supabaseUrl}/rest/v1/profile_data?id=eq.yaron_mor`;
+                const headers = {
+                    "apikey": appState.supabaseKey,
+                    "Authorization": `Bearer ${appState.supabaseKey}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "resolution=merge"
+                };
+
+                const body = JSON.stringify({
+                    id: "yaron_mor",
+                    payload: appState
+                });
+
+                const response = await fetch(`${appState.supabaseUrl}/rest/v1/profile_data`, {
+                    method: 'POST',
+                    headers: { ...headers, "Prefer": "resolution=merge-duplicates" },
+                    body: body
+                });
+
+                if (response.ok) {
+                    document.getElementById('sync-status').className = "text-[10px] bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full font-bold flex items-center gap-1";
+                    document.getElementById('sync-status').innerHTML = `<i class="fa-solid fa-cloud"></i> סונכרן לענן`;
+                } else {
+                    throw new Error("Sync Failed");
+                }
+            } catch (err) {
+                console.error("Supabase sync error:", err);
+                document.getElementById('sync-status').className = "text-[10px] bg-rose-500/20 text-rose-400 px-2.5 py-1 rounded-full font-bold flex items-center gap-1";
+                document.getElementById('sync-status').innerHTML = `<i class="fa-solid fa-cloud-slash"></i> שגיאת סנכרון`;
+            }
+        }
+
+        async function pullFromSupabase() {
+            if (!appState.supabaseUrl || !appState.supabaseKey) return false;
+            try {
+                const response = await fetch(`${appState.supabaseUrl}/rest/v1/profile_data?id=eq.yaron_mor`, {
+                    method: 'GET',
+                    headers: {
+                        "apikey": appState.supabaseKey,
+                        "Authorization": `Bearer ${appState.supabaseKey}`
+                    }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.length > 0) {
+                        appState = data[0].payload;
+                        saveState();
+                        return true;
+                    }
+                }
+            } catch (err) {
+                console.error("Cloud pull failed", err);
+            }
+            return false;
+        }
+
+        function saveCloudSettings() {
+            const urlInput = document.getElementById('supabase-url').value.trim();
+            const keyInput = document.getElementById('supabase-key').value.trim();
+
+            if (!urlInput || !keyInput) {
+                alert("אנא מלא את שני השדות כדי לחבר לענן");
+                return;
+            }
+
+            appState.supabaseUrl = urlInput;
+            appState.supabaseKey = keyInput;
+            
+            saveState().then(async () => {
+                const success = await pullFromSupabase();
+                if (success) {
+                    alert("התחברנו בהצלחה! משכנו את הנתונים הקיימים שלך מהענן!");
+                } else {
+                    await syncToSupabase();
+                    alert("פרופיל ענן חדש נוצר וסונכרן בהצלחה!");
+                }
+                window.location.reload();
+            });
+        }
+
+        // --- STREAMING_CHUNK: App Tab & Navigation Control ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-tab').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.className = "flex-1 flex flex-col items-center gap-1.5 py-1 text-slate-500 hover:text-slate-300 transition";
+            });
+            document.getElementById(`nav-${tabId}`).className = "flex-1 flex flex-col items-center gap-1.5 py-1 text-blue-500 transition";
+
+            if (tabId === 'dashboard') {
+                updateDashboardUI();
+            } else if (tabId === 'workouts') {
+                renderWorkouts();
+            } else if (tabId === 'nutrition') {
+                renderNutrition();
+            }
+        }
+
+        // --- STREAMING_CHUNK: Dashboard Actions & Water Tracker ---
+        function changeWater(amount) {
+            appState.waterIntake = Math.max(0, appState.waterIntake + amount);
+            saveState();
+            updateDashboardUI();
+        }
+
+        function toggleWeeklyWorkout(dayIdx) {
+            appState.weeklyWorkouts[dayIdx] = !appState.weeklyWorkouts[dayIdx];
+            saveState();
+            updateDashboardUI();
+        }
+
+        function saveBodyWeight() {
+            const weightInput = document.getElementById('new-weight');
+            const val = parseFloat(weightInput.value);
+            if (isNaN(val) || val <= 0) return alert("נא להזין משקל גוף תקין");
+
+            appState.bodyWeightHistory.unshift({
+                date: new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' }),
+                timestamp: Date.now(),
+                weight: val
+            });
+
+            if (appState.bodyWeightHistory.length > 10) appState.bodyWeightHistory.pop();
+            weightInput.value = '';
+            saveState();
+            updateDashboardUI();
+        }
+
+        function deleteWeight(timestamp) {
+            appState.bodyWeightHistory = appState.bodyWeightHistory.filter(w => w.timestamp !== timestamp);
+            saveState();
+            updateDashboardUI();
+        }
+
+        // Render Dynamic Weight History Graph on Canvas
+        function drawWeightChart() {
+            const canvas = document.getElementById('weight-chart');
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust canvas density for sharp retina displays
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            const history = [...appState.bodyWeightHistory].reverse();
+            if (history.length < 2) {
+                ctx.fillStyle = "#64748b";
+                ctx.font = "11px Rubik";
+                ctx.textAlign = "center";
+                ctx.fillText("הזן לפחות 2 רישומי משקל כדי להציג גרף", rect.width / 2, rect.height / 2 + 4);
+                return;
+            }
+
+            const padding = 15;
+            const chartWidth = rect.width - padding * 2;
+            const chartHeight = rect.height - padding * 2;
+
+            const weights = history.map(h => h.weight);
+            const minWeight = Math.min(...weights) - 0.5;
+            const maxWeight = Math.max(...weights) + 0.5;
+            const weightRange = maxWeight - minWeight;
+
+            // Draw grid line
+            ctx.strokeStyle = "rgba(51, 65, 85, 0.4)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, rect.height / 2);
+            ctx.lineTo(rect.width - padding, rect.height / 2);
+            ctx.stroke();
+
+            // Draw trend line
+            ctx.strokeStyle = "#3b82f6";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+
+            const getPoint = (idx) => {
+                const x = padding + (idx / (history.length - 1)) * chartWidth;
+                const y = padding + chartHeight - ((history[idx].weight - minWeight) / weightRange) * chartHeight;
+                return { x, y };
+            };
+
+            for (let i = 0; i < history.length; i++) {
+                const pt = getPoint(i);
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+
+            // Draw glowing points & labels
+            for (let i = 0; i < history.length; i++) {
+                const pt = getPoint(i);
+                
+                ctx.fillStyle = "#3b82f6";
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#f1f5f9";
+                ctx.font = "9px Rubik";
+                ctx.textAlign = "center";
+                ctx.fillText(`${history[i].weight}`, pt.x, pt.y - 8);
+                
+                ctx.fillStyle = "#64748b";
+                ctx.fillText(`${history[i].date}`, pt.x, pt.y + 14);
+            }
+        }
+
+        // --- STREAMING_CHUNK: Updating Dashboard UI elements ---
+        function updateDashboardUI() {
+            // Water Display
+            document.getElementById('dash-water').innerText = `${appState.waterIntake} / 12 כוסות`;
+            
+            // Weekly Workouts visual indicator
+            for (let i = 0; i < 7; i++) {
+                const dayBtn = document.getElementById(`day-${i}`);
+                if (appState.weeklyWorkouts[i]) {
+                    dayBtn.className = "bg-indigo-600 p-2 rounded-lg border border-indigo-500 text-white transition scale-105 font-bold shadow-lg shadow-indigo-600/20";
+                } else {
+                    dayBtn.className = "bg-slate-950 p-2 rounded-lg border border-slate-800 text-slate-400 hover:border-slate-700 transition";
+                }
+            }
+
+            // Weight History logs list
+            const weightList = document.getElementById('weight-history-list');
+            if (appState.bodyWeightHistory.length === 0) {
+                weightList.innerHTML = `<p class="text-[10px] text-slate-500 text-center py-2">אין משקלים מוקלטים עדיין.</p>`;
+            } else {
+                weightList.innerHTML = appState.bodyWeightHistory.map(w => `
+                    <div class="flex items-center justify-between bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-900 text-[11px]">
+                        <span class="text-slate-500"><i class="fa-regular fa-calendar"></i> ${w.date}</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-bold text-blue-400">${w.weight} ק"ג</span>
+                            <button onclick="deleteWeight(${w.timestamp})" class="text-rose-500 hover:text-rose-400"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Redraw Trend Weight Line
+            setTimeout(drawWeightChart, 100);
+
+            // Compute Nutrition Calories
+            calculateDailyCalories();
+
+            // Setup Backup Warning visual state
+            if (appState.supabaseUrl && appState.supabaseKey) {
+                document.getElementById('backup-warning').classList.add('hidden');
+            } else {
+                document.getElementById('backup-warning').classList.remove('hidden');
+            }
+        }
+
+        // Calculate calories on Dashboard based on IsraelBody values
+        function calculateDailyCalories() {
+            let totalCal = 0;
+            // Meal 1 Yogurt Base: 120 + fillings A/B: ~70
+            if (appState.completedMeals[0]) totalCal += 190;
+            
+            // Meal 2 Salad: Salad base (50) + Protein (average 180) + Sauce (80)
+            if (appState.completedMeals[1]) totalCal += 310;
+            
+            // Meal 3 Lunch: Carb (280) + Protein (chicken ~350) + oil (10)
+            if (appState.completedMeals[2]) totalCal += 640;
+            
+            // Meal 4 Dinner: dynamic option calories
+            if (appState.completedMeals[3]) {
+                const selectedOpt = appState.meal4Option || 'A';
+                totalCal += MEAL_4_OPTIONS[selectedOpt].calories || 450;
+            }
+            
+            // Meal 5 Snack: Up to 150
+            if (appState.completedMeals[4]) totalCal += 150;
+
+            const targetVal = 1950;
+            document.getElementById('dash-calories').innerText = `${totalCal.toLocaleString()} / ${targetVal.toLocaleString()} קק"ל`;
+            const pct = Math.min(100, (totalCal / targetVal) * 100);
+            document.getElementById('dash-calories-bar').style.width = `${pct}%`;
+        }
+
+        // --- STREAMING_CHUNK: Workouts Engine & Progressive Overload ---
+        function selectActiveWorkout(type) {
+            appState.activeWorkout = type;
+            const btnA = document.getElementById('btn-workout-a');
+            const btnB = document.getElementById('btn-workout-b');
+
+            if (type === 'A') {
+                btnA.className = "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-blue-600 text-white shadow";
+                btnB.className = "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-400 hover:text-slate-200";
+            } else {
+                btnB.className = "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-blue-600 text-white shadow";
+                btnA.className = "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-400 hover:text-slate-200";
+            }
+
+            saveState();
+            renderWorkouts();
+        }
+
+        function updateExerciseWeight(exId, setIndex, value) {
+            if (!appState.exerciseLogs[exId]) appState.exerciseLogs[exId] = { sets: [] };
+            if (!appState.exerciseLogs[exId].sets[setIndex]) appState.exerciseLogs[exId].sets[setIndex] = {};
+            appState.exerciseLogs[exId].sets[setIndex].weight = value;
+            saveState();
+        }
+
+        function updateExerciseReps(exId, setIndex, value) {
+            if (!appState.exerciseLogs[exId]) appState.exerciseLogs[exId] = { sets: [] };
+            if (!appState.exerciseLogs[exId].sets[setIndex]) appState.exerciseLogs[exId].sets[setIndex] = {};
+            appState.exerciseLogs[exId].sets[setIndex].reps = parseInt(value) || 0;
+            saveState();
+        }
+
+        function handleSetDone(exId, setIndex, isChecked, restSec, exName) {
+            if (!appState.exerciseLogs[exId]) appState.exerciseLogs[exId] = { sets: [] };
+            if (!appState.exerciseLogs[exId].sets[setIndex]) appState.exerciseLogs[exId].sets[setIndex] = {};
+            
+            appState.exerciseLogs[exId].sets[setIndex].done = isChecked;
+            saveState();
+
+            if (isChecked && restSec > 0) {
+                triggerTimer(restSec, exName, `סט ${setIndex + 1} הושלם`);
+            }
+        }
+
+        // Live Dynamic Timer Engine
+        let timerInterval = null;
+        let totalTimerSecs = 0;
+        let remainingTimerSecs = 0;
+
+        function triggerTimer(seconds, title, subtitle) {
+            clearInterval(timerInterval);
+            totalTimerSecs = seconds;
+            remainingTimerSecs = seconds;
+
+            const timerContainer = document.getElementById('global-timer');
+            const display = document.getElementById('timer-display');
+            const titleEl = document.getElementById('timer-title');
+            const subtitleEl = document.getElementById('timer-subtitle');
+            const progressBar = document.getElementById('timer-progress-bar');
+
+            titleEl.innerText = title;
+            subtitleEl.innerText = subtitle;
+            display.innerText = `${remainingTimerSecs}s`;
+            progressBar.style.width = '100%';
+
+            timerContainer.classList.remove('opacity-0', '-translate-y-40', 'pointer-events-none');
+            timerContainer.classList.add('opacity-100', 'translate-y-0');
+
+            timerInterval = setInterval(() => {
+                remainingTimerSecs--;
+                display.innerText = `${remainingTimerSecs}s`;
+                
+                const pct = (remainingTimerSecs / totalTimerSecs) * 100;
+                progressBar.style.width = `${pct}%`;
+
+                if (remainingTimerSecs <= 0) {
+                    clearInterval(timerInterval);
+                    onTimerFinished();
+                }
+            }, 1000);
+        }
+
+        function onTimerFinished() {
+            const display = document.getElementById('timer-display');
+            display.innerText = "זזים! ⚡";
+            document.getElementById('global-timer').classList.add('animate-urgent');
+            playBuzzerSound();
+            setTimeout(() => {
+                stopTimer();
+            }, 3500);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            const timerContainer = document.getElementById('global-timer');
+            timerContainer.classList.remove('opacity-100', 'translate-y-0', 'animate-urgent');
+            timerContainer.classList.add('opacity-0', '-translate-y-40', 'pointer-events-none');
+        }
+
+        function addSecondsToTimer(sec) {
+            if (timerInterval && remainingTimerSecs > 0) {
+                remainingTimerSecs += sec;
+                totalTimerSecs += sec;
+                document.getElementById('timer-display').innerText = `${remainingTimerSecs}s`;
+            }
+        }
+
+        function playBuzzerSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); // Sound Tone
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                
+                oscillator.start();
+                setTimeout(() => {
+                    oscillator.stop();
+                    audioCtx.close();
+                }, 400);
+            } catch (e) {
+                console.log("Web Audio API blocked by security policy.", e);
+            }
+        }
+
+        // Render workout exercises list dynamically
+        function renderWorkouts() {
+            const container = document.getElementById('exercise-list-container');
+            const exercises = EXERCISES_DB[appState.activeWorkout];
+
+            container.innerHTML = exercises.map((ex, idx) => {
+                const logs = appState.exerciseLogs[ex.id]?.sets || [];
+                const videoLink = ex.url ? `
+                    <a href="${ex.url}" target="_blank" class="text-rose-400 bg-rose-500/15 hover:bg-rose-500/20 px-3 py-1.5 rounded-xl text-[10px] font-bold transition flex items-center gap-1">
+                        <i class="fa-brands fa-youtube text-xs"></i> וידאו
+                    </a>
+                ` : '';
+
+                let setHTML = '';
+                ex.sets.forEach((targetReps, sIdx) => {
+                    const savedSet = logs[sIdx] || { weight: '', reps: targetReps, done: false };
+                    const isDone = savedSet.done ? 'checked' : '';
+                    
+                    setHTML += `
+                        <div class="grid grid-cols-4 gap-2 items-center text-xs py-2 border-b border-slate-800/60 last:border-0">
+                            <span class="text-slate-500 font-medium">סט ${sIdx + 1}</span>
+                            <div class="flex items-center gap-0.5 bg-slate-950 border border-slate-900 rounded-lg px-1.5 py-1">
+                                <input type="number" step="0.5" placeholder="0" value="${savedSet.weight}" oninput="updateExerciseWeight('${ex.id}', ${sIdx}, this.value)" class="bg-transparent w-full text-center font-bold text-white focus:outline-none text-xs">
+                                <span class="text-[9px] text-slate-500 font-black">ק"ג</span>
+                            </div>
+                            <div class="flex items-center gap-0.5 bg-slate-950 border border-slate-900 rounded-lg px-1.5 py-1">
+                                <input type="number" placeholder="0" value="${savedSet.reps}" oninput="updateExerciseReps('${ex.id}', ${sIdx}, this.value)" class="bg-transparent w-full text-center font-bold text-white focus:outline-none text-xs">
+                                <span class="text-[9px] text-slate-500 font-black">חז'</span>
+                            </div>
+                            <div class="flex justify-center">
+                                <input type="checkbox" ${isDone} onchange="handleSetDone('${ex.id}', ${sIdx}, this.checked, ${ex.rest}, '${ex.name}')" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-blue-500 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    `;
+                });
+
+                return `
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow p-4 space-y-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-[10px] text-blue-400 font-bold tracking-wide uppercase">תרגיל ${idx + 1}</span>
+                                <h4 class="font-extrabold text-xs text-slate-100 mt-0.5">${ex.name}</h4>
+                            </div>
+                            ${videoLink}
+                        </div>
+                        <p class="text-[10px] text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-slate-900"><i class="fa-regular fa-lightbulb text-amber-500 ml-1"></i> ${ex.note}</p>
+                        
+                        <div class="bg-slate-900">
+                            <div class="grid grid-cols-4 gap-2 text-[9px] text-slate-500 font-bold pb-1.5 border-b border-slate-800">
+                                <span>סט</span>
+                                <span class="text-center">משקל</span>
+                                <span class="text-center">חזרות</span>
+                                <span class="text-center">בוצע</span>
+                            </div>
+                            <div class="divide-y divide-slate-800/40">
+                                ${setHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- STREAMING_CHUNK: Nutrition Plan & Meals Engine ---
+        function setNutritionDayMode(mode) {
+            appState.nutritionDayMode = mode;
+            
+            const btnWeek = document.getElementById('btn-nutrition-week');
+            const btnFriday = document.getElementById('btn-nutrition-friday');
+
+            if (mode === 'weekday') {
+                btnWeek.className = "flex-1 py-2 rounded-lg font-bold text-[11px] bg-emerald-600 text-white transition";
+                btnFriday.className = "flex-1 py-2 rounded-lg font-bold text-[11px] text-slate-400 hover:text-slate-200 transition";
+            } else {
+                btnFriday.className = "flex-1 py-2 rounded-lg font-bold text-[11px] bg-emerald-600 text-white transition";
+                btnWeek.className = "flex-1 py-2 rounded-lg font-bold text-[11px] text-slate-400 hover:text-slate-200 transition";
+            }
+
+            saveState();
+            renderNutrition();
+        }
+
+        function toggleMealDone(mealIdx) {
+            const isDone = document.getElementById(`meal-check-${mealIdx}`).checked;
+            appState.completedMeals[mealIdx - 1] = isDone;
+            saveState();
+            calculateDailyCalories();
+        }
+
+        function changeMeal4Selection() {
+            const selection = document.getElementById('meal-4-select').value;
+            appState.meal4Option = selection;
+            saveState();
+            renderMeal4Description();
+            calculateDailyCalories();
+        }
+
+        function renderMeal4Description() {
+            const container = document.getElementById('meal-4-details');
+            if (!container) return;
+            const opt = MEAL_4_OPTIONS[appState.meal4Option || 'A'];
+            const formatted = opt.text
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-400 font-bold">$1</strong>')
+                .replace(/\n/g, '<br>');
+            container.innerHTML = `
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-900 text-[11px] text-slate-300 leading-relaxed mt-2.5">
+                    ${formatted}
+                </div>
+            `;
+        }
+
+        function renderNutrition() {
+            const container = document.getElementById('meals-container');
+            const mode = appState.nutritionDayMode;
+
+            if (mode === 'weekday') {
+                container.innerHTML = `
+                    <!-- ארוחה 1 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-1" onchange="toggleMealDone(1)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-1" class="font-extrabold text-sm text-slate-100 cursor-pointer">ארוחה 1 - בוקר</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">190 קק"ל</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900 text-xs">
+                                <span class="text-[10px] text-amber-500 font-bold block mb-0.5">בסיס</span>
+                                <p class="text-[11px] text-slate-200 font-bold">200 גרם יוגורט נטול לקטוז</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900 text-xs">
+                                    <span class="text-[9px] text-blue-400 font-bold block mb-0.5">מילוי א'</span>
+                                    <p class="text-[10px] text-slate-300">פרוסת לחם + מלפפון חמוץ</p>
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900 text-xs">
+                                    <span class="text-[9px] text-purple-400 font-bold block mb-0.5">מילוי ב'</span>
+                                    <p class="text-[10px] text-slate-300">כפית גרעיני דלעת + כפית מייפל + 2,3 כפות אוכמניות קפואות</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ארוחה 2 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-2" onchange="toggleMealDone(2)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-2" class="font-extrabold text-sm text-slate-100 cursor-pointer">ארוחה 2 - סלט חלבון</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">310 קק"ל</span>
+                        </div>
+                        <div class="text-[11px] space-y-2 text-slate-300">
+                            <p class="bg-slate-950 p-2 rounded-xl text-slate-300"><b>סלט גדול:</b> חסה, מלפפון, 5 שרי, גזר, קולורבי, נבטים, סלרי, צנונית, 2 כפות סלק.</p>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                                <span class="text-[9px] text-amber-500 font-bold block mb-1">חלבון לבחירה (בחר אחד):</span>
+                                <ul class="list-disc list-inside space-y-0.5 text-[10px] text-slate-400">
+                                    <li>חמישית קוביית גבינה 5% (בולגרית/חמד)</li>
+                                    <li>קופסה שלמה של טונה במים</li>
+                                    <li>קופסת סרדינים רמירז במים</li>
+                                    <li>200 גרם (לפני בישול) חזה עוף / סינטה</li>
+                                </ul>
+                            </div>
+                            <p class="text-[10px] text-slate-400"><b>רוטב ויניגרט:</b> כפית שמן זית, כפית חרדל, כפית מייפל, לימון, 2 כפות סויה.</p>
+                        </div>
+                    </div>
+
+                    <!-- ארוחה 3 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-3" onchange="toggleMealDone(3)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-3" class="font-extrabold text-sm text-slate-100 cursor-pointer">ארוחה 3 - צהריים חמה</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">640 קק"ל</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                                <strong class="text-blue-400 block mb-1">פחמימה (80 גרם יבש)</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-[9px] text-slate-400">
+                                    <li>2 עיגולי אטריות ביצים</li>
+                                    <li>2 שקיות אטריות שעועית</li>
+                                    <li>ריבוע וחצי אטריות אורז</li>
+                                    <li>תפוח אדמה (280-300 גרם)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                                <strong class="text-rose-400 block mb-1">חלבון (250 גרם יבש)</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-[9px] text-slate-400">
+                                    <li>חזה עוף / פילה עוף / שייטל</li>
+                                    <li>בשר טחון 4% / פילה מדומה</li>
+                                    <li>2 פילה אמנון / פילה סלמון</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400"><b>רטבים מותרים:</b> סויה, צ'ילי מתוק שקדיה (75% פחות סוכר), טריאקי קיקומן, חרדל. <b>ללא שום ובצל!</b></p>
+                    </div>
+
+                    <!-- ארוחה 4 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-4" onchange="toggleMealDone(4)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-4" class="font-extrabold text-sm text-slate-100 cursor-pointer">ארוחה 4 - ערב מגוונת</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold" id="meal-4-cal-badge">~450 קק"ל</span>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-slate-400 block mb-1">בחר אפשרות לארוחה של היום:</label>
+                            <select id="meal-4-select" onchange="changeMeal4Selection()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 font-bold focus:outline-none focus:border-emerald-500">
+                                <option value="A">אופציה א': שקשוקה או ביצים וסלט</option>
+                                <option value="B">אופציה ב': טוסט פיתה וצהובה</option>
+                                <option value="C">אופציה ג': תפוח אדמה וסרדינים</option>
+                                <option value="D">אופציה ד': פשטידת תפוחי אדמה (חצי מנה)</option>
+                                <option value="E">אופציה ה': רול דפי אורז וטונה</option>
+                                <option value="F">אופציה ו': סלמון מעושן וגבינת שמנת</option>
+                                <option value="G">אופציה ז': סביצ'ה סלמון בריא</option>
+                            </select>
+                            <div id="meal-4-details"></div>
+                        </div>
+                    </div>
+
+                    <!-- ארוחה 5 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-5" onchange="toggleMealDone(5)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-5" class="font-extrabold text-sm text-slate-100 cursor-pointer">ארוחה 5 - חטיף מפנק</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">150 קק"ל</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                            <b>אפשרויות לבחירה:</b> במבה / 4 גלידוניות / טובלרון מיני / טעמקור / האפי היפו / חטיף טורטינה / גלידת טורטינה בודדת.
+                        </p>
+                    </div>
+                `;
+            } else {
+                // Friday Nutrition
+                container.innerHTML = `
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-1" onchange="toggleMealDone(1)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-1" class="font-extrabold text-sm text-slate-100 cursor-pointer">שישי ארוחה 1 - בוקר מפנק</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">~490 קק"ל</span>
+                        </div>
+                        <div class="text-[11px] space-y-2 text-slate-300">
+                            <p class="bg-slate-950 p-2.5 rounded-xl border border-slate-900"><b>סלט גדול ומפנק:</b> חסה, מלפפון, שרי, גזר, קולורבי, נבטים, 2 כפות סלק.</p>
+                            <p class="bg-slate-950 p-2.5 rounded-xl border border-slate-900"><b>חלבון:</b> חמישית גבינה קשה 5% / טונה שלמה במים / סרדינים רמירז.</p>
+                            <p class="bg-slate-950 p-2.5 rounded-xl border border-slate-900"><b>שדרוג:</b> 2 פרוסות לחם + 2 ביצים שלמות מבושלות/חביתה.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-2" onchange="toggleMealDone(2)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-2" class="font-extrabold text-sm text-slate-100 cursor-pointer">שישי ארוחה 2 - ביניים קל</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">~180 קק"ל</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-900 leading-relaxed">
+                            חבילת טוסטעים + חצי גביע גבינה 5% + 2 מלפפונים טריים + מלפפון חמוץ.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-850 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="meal-check-3" onchange="toggleMealDone(3)" class="w-5 h-5 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                                <label for="meal-check-3" class="font-extrabold text-sm text-slate-100 cursor-pointer">שישי ארוחה 3 - ארוחת שישי משפחתית</label>
+                            </div>
+                            <span class="text-[10px] bg-indigo-500/15 text-indigo-300 px-2.5 py-1 rounded-full font-bold">~850 קק"ל</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-900 leading-relaxed">
+                            בחר מנת חלבון איכותית מבושלת (למשל: דג בתנור, חזה עוף מבושל או בשר רזה), לצד פחמימה חמה (כוס וחצי אורז או תפו"א), והרבה סלטים מבושלים וטריים ללא רטבי מיונז שמנים.
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Restore completion states
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`meal-check-${i}`);
+                if (el) el.checked = appState.completedMeals[i - 1];
+            }
+
+            // Restore selector option
+            const selectEl = document.getElementById('meal-4-select');
+            if (selectEl) {
+                selectEl.value = appState.meal4Option || 'A';
+                renderMeal4Description();
+            }
+        }
+
+        // --- STREAMING_CHUNK: Food Database Search & Conversion Tools ---
+        function runFoodSearch() {
+            const val = document.getElementById('food-search-input').value.trim().toLowerCase();
+            const resultsContainer = document.getElementById('search-results-container');
+
+            if (!val) {
+                resultsContainer.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-4">הקלד למעלה שם של מרכיב כדי להתחיל בחיפוש...</p>`;
+                return;
+            }
+
+            const matched = SEARCH_INDEX.filter(item => 
+                item.name.toLowerCase().includes(val) || 
+                item.category.toLowerCase().includes(val) ||
+                item.meal.toLowerCase().includes(val)
+            );
+
+            if (matched.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="bg-slate-900/40 border border-slate-800 p-4 rounded-xl text-center">
+                        <p class="text-xs text-slate-400">לא מצאנו מרכיב כזה. נסה מילים כמו: חזה עוף, תפוח אדמה או טונה.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = matched.map(item => `
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-sm text-slate-100">${item.name}</h4>
+                        <span class="text-[9px] bg-blue-500/15 text-blue-400 px-2.5 py-1 rounded-full font-bold">${item.category}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                            <span class="text-[9px] text-slate-500 block font-bold">לפני בישול / קנייה:</span>
+                            <span class="font-black text-slate-200 text-xs">${item.raw}</span>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-900">
+                            <span class="text-[9px] text-slate-500 block font-bold">לאחר בישול:</span>
+                            <span class="font-black text-slate-200 text-xs">${item.cooked}</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-xl text-[10px] border border-slate-900 flex items-start gap-1.5">
+                        <span class="text-amber-500"><i class="fa-solid fa-circle-info"></i></span>
+                        <p class="text-slate-400">מופיע ב: <b>${item.meal}</b></p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- STREAMING_CHUNK: Data Backup, Restore & Text Import Systems ---
+        function exportDataToFile() {
+            const str = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", str);
+            dlAnchor.setAttribute("download", `Yaron_Mor_IsraelBody_Backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importDataFromFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (parsed && typeof parsed === 'object') {
+                        appState = parsed;
+                        saveState().then(() => {
+                            alert("המידע יובא ושוחזר בהצלחה מהקובץ!");
+                            window.location.reload();
+                        });
+                    }
+                } catch (err) {
+                    alert("שגיאה בפענוח קובץ הגיבוי. וודא שזהו קובץ JSON תקין.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function copyBackupCode() {
+            const base64 = btoa(encodeURIComponent(JSON.stringify(appState)));
+            
+            // Create a temporary textarea to hold the string for clipboard operations
+            const tempInput = document.createElement("textarea");
+            tempInput.value = base64;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                alert("קוד הגיבוי הועתק ללוח! שמור אותו בוואטסאפ או בפתק כדי לשחזר את המידע בכל שלב.");
+            } catch (err) {
+                alert("נכשל בהעתקה. תוכל להעתיק את הקוד ידנית מהמסך.");
+            }
+            
+            document.body.removeChild(tempInput);
+        }
+
+        function showImportDialog() {
+            document.getElementById('import-dialog').classList.remove('hidden');
+        }
+
+        function closeImportDialog() {
+            document.getElementById('import-dialog').classList.add('hidden');
+        }
+
+        function importDataFromText() {
+            const rawText = document.getElementById('import-text-area').value.trim();
+            if (!rawText) return alert("אנא הדבק את קוד הגיבוי קודם");
+
+            try {
+                const parsed = JSON.parse(decodeURIComponent(atob(rawText)));
+                if (parsed && typeof parsed === 'object') {
+                    appState = parsed;
+                    saveState().then(() => {
+                        alert("המידע המקומי שוחזר בהצלחה!");
+                        window.location.reload();
+                    });
+                } else {
+                    alert("קוד הגיבוי לא תקין.");
+                }
+            } catch (err) {
+                alert("שגיאה בפענוח קוד השחזור. אנא וודא שהעתקת את הקוד המלא.");
+            }
+        }
+
+        function resetAppDatabase() {
+            if (confirm("האם אתה בטוח לחלוטין שברצונך לאפס את כל ההתקדמות? כל נתוני האימונים ומשקלי הגוף המקומיים יימחקו.")) {
+                localStorage.removeItem('yaron_fitness_state');
+                if (db) {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).clear();
+                }
+                window.location.reload();
+            }
+        }
+
+        // --- STREAMING_CHUNK: App Loading & Startup Execution ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initIndexedDB();
+            await loadState();
+
+            // Populate settings fields if credentials exist
+            if (appState.supabaseUrl) document.getElementById('supabase-url').value = appState.supabaseUrl;
+            if (appState.supabaseKey) document.getElementById('supabase-key').value = appState.supabaseKey;
+
+            // Start up on Dashboard
+            switchTab('dashboard');
+            runFoodSearch();
+        });
+    </script>
+</body>
+</html>
